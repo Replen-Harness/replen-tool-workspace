@@ -1,0 +1,10 @@
+# Strict type check: every ty rule is an error and warnings fail the gate.
+[rules]
+all = "error"
+
+[environment]
+python-version = "3.14"
+root = ["."]
+
+[src]
+exclude = [".venv", "dist", "target"]

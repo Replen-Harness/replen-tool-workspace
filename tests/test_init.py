@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import override
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -15,8 +16,9 @@ import workspace_tool  # noqa: E402
 
 
 class InitTests(unittest.TestCase):
+    @override
     def setUp(self) -> None:
-        self._cwd = os.getcwd()
+        self._cwd = str(Path.cwd())
         self._tmp = tempfile.TemporaryDirectory(
             prefix="replen-workspace-init-", dir="/tmp/opencode"
         )
@@ -27,6 +29,7 @@ class InitTests(unittest.TestCase):
         )
         os.chdir(self.workspace)
 
+    @override
     def tearDown(self) -> None:
         os.chdir(self._cwd)
         self._tmp.cleanup()

@@ -677,7 +677,7 @@ def _detect_languages(root: Path) -> list[str]:
             if visited > 20_000:
                 break
             language = LANGUAGE_BY_SUFFIX.get(Path(filename).suffix.lower())
-            if language:
+            if language is not None:
                 languages.add(language)
         if visited > 20_000:
             break

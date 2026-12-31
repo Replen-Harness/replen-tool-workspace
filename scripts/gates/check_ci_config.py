@@ -85,7 +85,7 @@ def check_groups(root: pathlib.Path) -> list[str]:
         for token in re.findall(r"(?:[A-Za-z0-9_./-]+\.(?:py|sh))", command):
             if not (root / token).is_file():
                 problems.append(f"groups.toml {name} names missing script {token}")
-    needs = re.search(r"ci-required:.*?needs:\s*\[([^\]]+)\]", workflow, re.S)
+    needs = re.search(r"ci-required:.*?needs:\s*\[([^\]]+)\]", workflow, re.DOTALL)
     if needs is None:
         problems.append("ci-required needs list not found")
     else:

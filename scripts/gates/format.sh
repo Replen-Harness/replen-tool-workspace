@@ -46,16 +46,23 @@ if git ls-files -z '*.go' | grep -zq .; then
 fi
 
 if git ls-files -z '*.py' | grep -zq .; then
-    if [ -f pyproject.toml ] && [ -f uv.lock ] && command -v uv >/dev/null 2>&1; then
-        uv run --frozen ruff format --check . || status=1
+    if command -v uvx >/dev/null 2>&1; then
+        ruff_cmd=(uvx --from ruff==0.17.6 ruff)
     elif command -v ruff >/dev/null 2>&1; then
-        ruff format --check . || status=1
-    elif command -v uvx >/dev/null 2>&1; then
-        uvx --from ruff==0.17.6 ruff format --check . || status=1
+        ruff_cmd=(ruff)
     else
-        echo "format: ruff or uv missing" >&2
+        echo "format: pinned ruff 0.17.6 required (install uv)" >&2
         exit 2
     fi
+    ruff_version="$("${ruff_cmd[@]}" --version 2>/dev/null)" || {
+        echo "format: cannot run ruff 0.17.6" >&2
+        exit 2
+    }
+    if [ "$ruff_version" != "ruff 0.17.6" ]; then
+        echo "format: expected ruff 0.17.6, got $ruff_version" >&2
+        exit 2
+    fi
+    "${ruff_cmd[@]}" format --check . || status=1
 fi
 
 if git ls-files -z '*.js' '*.mjs' '*.cjs' '*.jsx' '*.ts' '*.tsx' '*.json' '*.json5' '*.md' '*.yml' '*.yaml' '*.css' '*.html' | grep -zq .; then

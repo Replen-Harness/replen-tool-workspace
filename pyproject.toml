@@ -9,8 +9,78 @@ target-version = "py314"
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
-ignore = ["E501"]
+# Strict: every rule, with only contradictions/exceptions named below.
+select = ["ALL"]
+ignore = [
+  # The formatter decides these, so the lint rule would fight the writer.
+  "COM812", # missing-trailing-comma: `ruff format` inserts its own.
+  "ISC001", # single-line-implicit-string-concatenation: formatter joins.
+  # House style lets an unwrappable line (long string/URL) exceed 88 columns.
+  "E501",
+  # No per-file copyright header; project license is declared at project level.
+  "CPY001",
+  # Mutually exclusive docstring pairs: first-line summary + no class blank line.
+  "D203",
+  "D213",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts are operator programs: stdout is the report a gate reads, subprocess
+# argv lists legitimately resolve git/uv/python from PATH, and checkers encode
+# one branch/sentence per refusal or exit code. Test-style helpers carry their
+# own narrowly scoped entries below.
+"scripts/**" = ["S603", "S607", "T201"]
+"scripts/check_commit_msg_test.py" = [
+  "C901",
+  "D103",
+  "EM102",
+  "PLR0912",
+  "PLR0915",
+  "PLR2004",
+  "PLW0603",
+  "S108",
+  "TRY003",
+]
+"scripts/gates/check_ci_config.py" = [
+  "C901",
+  "PERF401",
+  "PLR0912",
+  "PLR2004",
+  "RUF005",
+]
+"scripts/gates/secret_scan.py" = ["PLR2004"]
+"scripts/gates/secret_scan_test.py" = ["D103"]
+"scripts/ops/source_is_release_test.py" = ["D103"]
+# The suite is unittest (not pytest): assertIs/assertEqual, self.assert* and
+# deferred lambdas are the runner's vocabulary, tests are behavior-named
+# methods without per-method docstrings, and fixtures build temp trees/drive
+# processes/inspect private helpers. No `ALL` exceptions exist here.
+"tests/**" = [
+  "D101",   # undocumented-public-class: class name names the subject.
+  "D102",   # undocumented-public-method: test name is its sentence.
+  "FBT003", # boolean-positional-value-in-call: assertIs(value, False).
+  "INP001", # implicit-namespace-package: tests is not a package.
+  "PT009",  # pytest-unittest-assertion: runner is unittest, not pytest.
+  "PT018",  # pytest-composite-assertion: not a pytest suite.
+  "PT027",  # pytest-unittest-raises-assertion: runner is unittest.
+  "S101",   # assert: the assertion is the test.
+  "S603",   # subprocess call: fixtures drive real processes.
+  "S607",   # partial executable path: git/python from PATH in fixtures.
+  "SLF001", # private-member-access: tests inspect private helpers.
+]
+# Model-facing declarative workspace tool: keyword-heavy API, explicit magic
+# limits, and long validation walks are the documented contract (same
+# rationale as automata-base's bundled copy).
+"workspace_tool.py" = [
+  "C901",
+  "FURB192",
+  "PERF401",
+  "PLR0912",
+  "PLR0913",
+  "PLR0917",
+  "PLR2004",
+  "PTH105",
+]
 
 [tool.ruff.format]
 quote-style = "double"
